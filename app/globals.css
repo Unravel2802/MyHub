@@ -8,6 +8,10 @@
    rather than raw colors, so a theme is one block of overrides rather than a
    `dark:` variant on every utility. */
 :root {
+  /* Tells the browser which theme to draw its OWN controls in: date-picker
+     icons and popups, native selects, scrollbars. Tokens can't reach those. */
+  color-scheme: light;
+
   /* Light: the canvas steps DOWN so a white surface sits ON something. The old
      ramp was canvas #fafaf9 / surface #ffffff — a 1.04:1 contrast ratio, i.e.
      no figure/ground at all, with a 1px border doing 100% of the work. That is
@@ -124,6 +128,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Deep greys, never pure black. */
   --canvas: #09090b; /* zinc-950 */
   --surface: #18181b; /* zinc-900 */

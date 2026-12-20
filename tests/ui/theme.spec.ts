@@ -124,3 +124,21 @@ test("the theme control stays on screen when a column is long", async ({
   // scroll away with the board content.
   await expect(themeControl(page)).toBeInViewport();
 });
+
+test("native controls such as the date picker follow the theme", async ({
+  page,
+}) => {
+  // The calendar icon is drawn by the browser from `color-scheme`, not from our
+  // tokens; unset, it renders black on the dark surface.
+  await mockSupabaseTasks(
+    page,
+    new FakeTaskDb([row({ id: "task-1", title: "Dated task" })]),
+  );
+  await page.goto("/tasks");
+  await page.getByRole("button", { name: "Date", exact: true }).click();
+  const dateInput = page.locator('input[type="date"]');
+
+  await expect(dateInput).toHaveCSS("color-scheme", "dark");
+  await themeControl(page).getByRole("button", { name: "Light" }).click();
+  await expect(dateInput).toHaveCSS("color-scheme", "light");
+});

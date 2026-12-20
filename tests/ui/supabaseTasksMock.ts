@@ -20,6 +20,7 @@ export type TaskRow = {
   deleted_at: string | null;
   completed_at: string | null;
   archived_at: string | null;
+  area: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -45,6 +46,7 @@ export function row(
     deleted_at: null,
     completed_at: null,
     archived_at: null,
+    area: null,
     created_at: TIMESTAMP,
     updated_at: TIMESTAMP,
     ...overrides,

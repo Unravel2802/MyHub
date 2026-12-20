@@ -32,12 +32,15 @@ interface TaskStore {
     description?: string | null;
     parentTaskId?: string | null;
     dueDate?: string | null;
+    area?: string | null;
+    // Defaults to "inbox".
+    status?: Exclude<TaskStatus, "done">;
     recursWeekly?: boolean;
     weekday?: Weekday | null;
   }) => Promise<void>;
   updateTask: (
     id: string,
-    updates: Partial<Pick<Task, "title" | "dueDate">>,
+    updates: Partial<Pick<Task, "title" | "dueDate" | "area">>,
   ) => Promise<void>;
   updateStatus: (id: string, status: TaskStatus) => Promise<void>;
   reorderTask: (id: string, position: number) => Promise<void>;
@@ -210,7 +213,8 @@ export const useTaskStore = create<TaskStore>((set, get) => {
         id: `optimistic-${crypto.randomUUID()}`,
         title: input.title,
         description: input.description ?? null,
-        status: "inbox",
+        status: input.status ?? "inbox",
+        area: input.area ?? null,
         position: 0,
         dueDate: input.dueDate ?? null,
         parentTaskId: input.parentTaskId ?? null,

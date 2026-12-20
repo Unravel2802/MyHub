@@ -23,6 +23,7 @@ function task(id: string, parentTaskId: string | null = null): Task {
     occurrenceDate: null,
     completedAt: null,
     archivedAt: null,
+    area: null,
     deletedAt: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",

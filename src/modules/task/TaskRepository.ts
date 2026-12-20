@@ -22,6 +22,7 @@ interface TaskRow {
   title: string;
   description: string | null;
   status: TaskStatus;
+  area: string | null;
   position: number;
   due_date: string | null;
   parent_task_id: string | null;
@@ -42,6 +43,8 @@ function fromRow(row: TaskRow): Task {
     title: row.title,
     description: row.description,
     status: row.status,
+    // `??` so a row from a database without migration 0051 reads as untagged.
+    area: row.area ?? null,
     position: row.position,
     dueDate: row.due_date,
     parentTaskId: row.parent_task_id,
@@ -77,6 +80,10 @@ export async function createTask(input: {
   parentTaskId?: string | null;
   dueDate?: string | null;
   position?: number;
+  area?: string | null;
+  // The column to create it in. A task is never created already done: that
+  // would skip the completion cascade and completed_at.
+  status?: Exclude<TaskStatus, "done">;
   // Pass both to create a recurrence template instead of an ordinary task.
   recursWeekly?: boolean;
   weekday?: Weekday | null;
@@ -90,9 +97,11 @@ export async function createTask(input: {
     }
   }
 
-  // New tasks land in the inbox column; append them to the end so ordering is
-  // stable and drag-and-drop has distinct positions to reorder against.
-  const position = input.position ?? (await nextPosition("inbox"));
+  // New tasks land in the inbox column unless told otherwise; append them to the
+  // end so ordering is stable and drag-and-drop has distinct positions to
+  // reorder against.
+  const position =
+    input.position ?? (await nextPosition(input.status ?? "inbox"));
 
   const { data, error } = await supabase
     .from("tasks")
@@ -104,6 +113,8 @@ export async function createTask(input: {
       position,
       recurs_weekly: input.recursWeekly ?? false,
       weekday: input.weekday ?? null,
+      ...(input.status !== undefined && { status: input.status }),
+      ...(input.area !== undefined && { area: input.area }),
     })
     .select()
     .single();
@@ -210,6 +221,8 @@ export async function regenerateWeeklyInstances(
         weekday: null,
         recurrence_template_id: occurrence.templateId,
         occurrence_date: occurrence.occurrenceDate,
+        // Only when set, so an untagged rule writes nothing to the column.
+        ...(template.area !== null && { area: template.area }),
       })
       .select()
       .single();
@@ -267,13 +280,14 @@ async function getDepth(taskId: string): Promise<number> {
 
 export async function updateTask(
   id: string,
-  updates: Partial<Pick<Task, "title" | "dueDate">>,
+  updates: Partial<Pick<Task, "title" | "dueDate" | "area">>,
 ): Promise<Task> {
   const { data, error } = await supabase
     .from("tasks")
     .update({
       ...(updates.title !== undefined && { title: updates.title }),
       ...(updates.dueDate !== undefined && { due_date: updates.dueDate }),
+      ...(updates.area !== undefined && { area: updates.area }),
     })
     .eq("id", id)
     .select()

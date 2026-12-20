@@ -8,6 +8,9 @@ export interface Task {
   title: string;
   description: string | null;
   status: TaskStatus;
+  // An id from taskAreas.ts, or null. Stored on top-level tasks only; a subtask
+  // inherits it, so read it through taskViewModel's areaOf, not directly.
+  area: string | null;
   position: number;
   dueDate: string | null;
   parentTaskId: string | null;

@@ -128,6 +128,7 @@ function task(overrides: Partial<Task> & { id: string }): Task {
     occurrenceDate: null,
     completedAt: null,
     archivedAt: null,
+    area: null,
     deletedAt: null,
     createdAt: "2026-07-01T00:00:00.000Z",
     updatedAt: "2026-07-01T00:00:00.000Z",

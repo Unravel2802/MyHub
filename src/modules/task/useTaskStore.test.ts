@@ -48,6 +48,7 @@ function task(overrides: Partial<Task> & { id: string }): Task {
     occurrenceDate: overrides.occurrenceDate ?? null,
     completedAt: overrides.completedAt ?? null,
     archivedAt: overrides.archivedAt ?? null,
+    area: overrides.area ?? null,
     deletedAt: overrides.deletedAt ?? null,
     createdAt: overrides.createdAt ?? "2026-01-01T00:00:00.000Z",
     updatedAt: overrides.updatedAt ?? "2026-01-01T00:00:00.000Z",
@@ -124,6 +125,28 @@ describe("useTaskStore createTask", () => {
       payload: { taskId: "created" },
       timestamp: expect.any(Number),
     });
+  });
+
+  it("shows the optimistic task in its column and area while saving", async () => {
+    let resolveCreate!: (created: Task) => void;
+    repository.createTask.mockReturnValue(
+      new Promise<Task>((resolve) => {
+        resolveCreate = resolve;
+      }),
+    );
+
+    const saving = useTaskStore.getState().createTask({
+      title: "Slides",
+      status: "todo",
+      area: "coursework",
+    });
+
+    expect(useTaskStore.getState().tasks).toMatchObject([
+      { title: "Slides", status: "todo", area: "coursework" },
+    ]);
+
+    resolveCreate(task({ id: "created" }));
+    await saving;
   });
 
   it("reverts completed ancestors after creating a subtask", async () => {

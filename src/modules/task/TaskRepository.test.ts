@@ -77,6 +77,7 @@ const h = vi.hoisted(() => {
           recurrence_template_id: p.recurrence_template_id ?? null,
           occurrence_date: p.occurrence_date ?? null,
           completed_at: p.completed_at ?? null,
+          area: p.area ?? null,
           deleted_at: null,
           created_at: now,
           updated_at: now,
@@ -413,6 +414,68 @@ describe("createTask", () => {
     const created = await TaskRepository.createTask({ title: "c" });
 
     expect(created.position).toBe(2);
+  });
+});
+
+describe("area and starting column", () => {
+  it("creates in the given column, at the end of it, with its area", async () => {
+    await TaskRepository.createTask({ title: "First", status: "todo" });
+    const created = await TaskRepository.createTask({
+      title: "Second",
+      status: "todo",
+      area: "coursework",
+    });
+
+    expect(created).toMatchObject({
+      status: "todo",
+      position: 1,
+      area: "coursework",
+    });
+  });
+
+  it("defaults to an untagged inbox task", async () => {
+    const created = await TaskRepository.createTask({ title: "Plain" });
+
+    expect(created).toMatchObject({ status: "inbox", area: null });
+  });
+
+  it("sets and clears the area without touching other fields", async () => {
+    const { id } = await TaskRepository.createTask({
+      title: "Essay",
+      dueDate: "2026-12-23",
+    });
+
+    const tagged = await TaskRepository.updateTask(id, { area: "coursework" });
+    expect(tagged).toMatchObject({
+      title: "Essay",
+      dueDate: "2026-12-23",
+      area: "coursework",
+    });
+
+    const renamed = await TaskRepository.updateTask(id, { title: "Report" });
+    expect(renamed.area).toBe("coursework");
+
+    const cleared = await TaskRepository.updateTask(id, { area: null });
+    expect(cleared.area).toBeNull();
+  });
+
+  it("copies a weekly rule's area onto its instances", async () => {
+    await TaskRepository.createTask({
+      title: "Weekly reading",
+      recursWeekly: true,
+      weekday: 3,
+      area: "learning",
+    });
+
+    const [instance] = await TaskRepository.regenerateWeeklyInstances(
+      new Date("2026-12-23T09:00:00"),
+    );
+
+    expect(instance).toMatchObject({
+      title: "Weekly reading",
+      area: "learning",
+      dueDate: "2026-12-23",
+    });
   });
 });
 
